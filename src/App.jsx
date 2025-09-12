@@ -8,6 +8,7 @@ function App() {
   const [task , setTask]= useState(()=>{
      return JSON.parse(localStorage.getItem('tasks')) || [];
   });
+  const [filter, setFilter] = useState("all"); 
 
   const addTask= ({text})=>{
     if(text.trim() === "") return;
@@ -33,6 +34,12 @@ function App() {
     updatedTasks[i].completed = !updatedTasks[i].completed;
     setTask(updatedTasks);
   }
+  const filteredTasks = task.filter((t) => {
+    if (filter === "completed") return t.completed;
+    if (filter === "pending") return !t.completed;
+    return true; // for "all"
+  });
+
   return (
     <>
      <div className='container'>
@@ -41,9 +48,14 @@ function App() {
         <input type='text' value={text} onChange={(e)=>setText(e.target.value)} placeholder='add a task' className='input' onKeyDown={handleKeyPress} ></input>
         <button className='addButton' onClick={()=>addTask({text: text})}>Add</button>
         </div>
+        <div className="filterButtons">
+          <button className={filter === "all" ? "active filterButton" : "filterButton"} onClick={() => setFilter("all")}>All</button>
+          <button className={filter === "completed" ? "active filterButton" : "filterButton"} onClick={() => setFilter("completed")}>Completed</button>
+          <button className={filter === "pending" ? "active filterButton" : "filterButton"} onClick={() => setFilter("pending")}>Pending</button>
+        </div>
         <ul>
          {
-          task.map((e,i)=>(
+          filteredTasks.map((e,i)=>(
             <li key={i} className="task">
               <div>
               <input className='checkbox' type='checkbox' onChange={()=>handleToggle(i)} checked={e.completed} ></input>
